@@ -1,0 +1,134 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Waitless · Join the waitlist</title>
+<meta name="description" content="Join the restaurant waitlist and get a WhatsApp message when your table is ready.">
+<meta name="theme-color" content="#E8215D">
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:"Segoe UI",Roboto,Arial,sans-serif;background:#F4F6F8;color:#0F2A3A;min-height:100vh;display:flex;justify-content:center}
+main{width:100%;max-width:440px;background:#fff;min-height:100vh;padding:22px 22px 30px}
+[dir=rtl] main{font-family:Tahoma,"Segoe UI",Arial,sans-serif}
+.top{display:flex;justify-content:space-between;align-items:center}
+.brand{font-weight:800;font-size:26px;color:#E8215D;letter-spacing:-.5px}.brand span{color:#0F2A3A}
+.lang{border:1.5px solid #D5DBE1;background:#fff;border-radius:20px;padding:6px 12px;font-size:13px;font-weight:700;color:#0F2A3A;cursor:pointer}
+.venue{margin-top:4px;font-size:14px;color:#667}
+h1{margin-top:20px;font-size:23px;line-height:1.25}
+.note{margin-top:6px;font-size:14px;color:#556}
+label{display:block;margin:16px 0 6px;font-size:13px;font-weight:700;color:#334}
+input,select{width:100%;height:48px;border:1.5px solid #D5DBE1;border-radius:12px;padding:0 14px;font-size:16px;color:#0F2A3A;background:#fff;font-family:inherit}
+input:focus,select:focus{outline:none;border-color:#E8215D}
+.row{display:flex;gap:8px}.cc{width:92px;flex:none;display:flex;align-items:center;justify-content:center;border:1.5px solid #D5DBE1;border-radius:12px;font-weight:600;direction:ltr}
+.phone{direction:ltr;text-align:left}
+.err{color:#C0392B;font-size:12.5px;margin-top:5px;display:none}
+button.go{margin-top:24px;width:100%;height:52px;border:none;border-radius:14px;background:#E8215D;color:#fff;font-size:16px;font-weight:800;cursor:pointer;font-family:inherit}
+button.go:active{transform:scale(.99)}
+.fine{margin-top:12px;font-size:12px;color:#889;text-align:center}
+.done{display:none;text-align:center;padding-top:40px}
+.done .tick{width:70px;height:70px;border-radius:50%;background:#E7F7EE;color:#14955A;font-size:38px;line-height:70px;margin:0 auto 16px}
+.done p{color:#556;margin-top:8px;font-size:15px}
+.warn{background:#FFF3C4;color:#6b5a12;border-radius:10px;padding:10px 12px;font-size:13px;margin-top:16px;display:none}
+footer{margin-top:28px;font-size:11.5px;color:#99a;text-align:center}
+</style>
+</head>
+<body>
+<main>
+  <div class="top"><div class="brand">wait<span>less</span></div><button class="lang" id="lang" type="button">العربية</button></div>
+  <div class="venue" id="venue"></div>
+
+  <section id="formView">
+    <h1 data-t="title"></h1>
+    <p class="note" data-t="note"></p>
+    <div class="warn" id="warn" data-t="nonumber"></div>
+    <form id="f" novalidate>
+      <label for="name" data-t="name"></label>
+      <input id="name" autocomplete="given-name" required>
+      <div class="err" id="eName" data-t="eName"></div>
+
+      <label for="guests" data-t="guests"></label>
+      <select id="guests"></select>
+
+      <label for="wa" data-t="wa"></label>
+      <div class="row"><div class="cc">🇪🇬 +20</div><input id="wa" class="phone" type="tel" inputmode="numeric" placeholder="10 1234 5678" required></div>
+      <div class="err" id="eWa" data-t="eWa"></div>
+
+      <button class="go" type="submit" data-t="btn"></button>
+      <p class="fine" data-t="fine"></p>
+    </form>
+  </section>
+
+  <section class="done" id="doneView">
+    <div class="tick">✓</div>
+    <h1 data-t="doneTitle"></h1>
+    <p data-t="doneText"></p>
+  </section>
+
+  <footer>Waitless · Group 3</footer>
+</main>
+
+<script>
+/* ---- Venue settings -------------------------------------------------
+   Each venue gets its own link: https://<site>/?v=labsh
+   "wa" is the venue's WhatsApp number in international format, digits only
+   (e.g. 201012345678 for +20 101 234 5678). */
+const VENUES = {
+  labsh: { en: "Labsh · City Centre Alexandria", ar: "لبش · سيتي سنتر الإسكندرية", wa: "201008876644" }
+};
+const DEFAULT_VENUE = "labsh";
+/* -------------------------------------------------------------------- */
+
+const T = {
+  en: { title:"Join the waitlist. We'll message you when your table is ready.", note:"Tap the button and send the WhatsApp message that opens. That's it.",
+        name:"Name", guests:"Number of guests", wa:"Your WhatsApp number", btn:"Notify me on WhatsApp",
+        fine:"Your number is used only to call you for this table.", eName:"Please enter your name.",
+        eWa:"Please enter a valid Egyptian mobile number.", doneTitle:"Almost done", doneText:"Send the WhatsApp message that just opened. The restaurant will message you when your table is ready.",
+        nonumber:"Setup needed: this venue's WhatsApp number hasn't been added yet.", other:"7+", lang:"العربية", msgHead:"WAITLIST", msgName:"Name", msgGuests:"Guests", msgWa:"WhatsApp" },
+  ar: { title:"انضم لقائمة الانتظار، وهنبعتلك رسالة لما ترابيزتك تجهز.", note:"اضغط الزر وابعت رسالة الواتساب اللي هتفتح. بس كده.",
+        name:"الاسم", guests:"عدد الأفراد", wa:"رقم الواتساب", btn:"بلّغني على واتساب",
+        fine:"رقمك هيستخدم بس عشان نكلمك بخصوص الترابيزة دي.", eName:"من فضلك اكتب اسمك.",
+        eWa:"من فضلك اكتب رقم موبايل مصري صحيح.", doneTitle:"خطوة أخيرة", doneText:"ابعت رسالة الواتساب اللي اتفتحت. المطعم هيبعتلك أول ما ترابيزتك تجهز.",
+        nonumber:"لسه رقم واتساب المطعم مش متضاف.", other:"+7", lang:"English", msgHead:"قائمة الانتظار", msgName:"الاسم", msgGuests:"عدد الأفراد", msgWa:"واتساب" }
+};
+
+const q = new URLSearchParams(location.search);
+const vKey = (q.get("v") || DEFAULT_VENUE).toLowerCase();
+const venue = VENUES[vKey] || VENUES[DEFAULT_VENUE];
+let L = q.get("lang") === "ar" ? "ar" : "en";
+
+const $ = id => document.getElementById(id);
+function render(){
+  document.documentElement.lang = L; document.documentElement.dir = L === "ar" ? "rtl" : "ltr";
+  document.querySelectorAll("[data-t]").forEach(e => e.textContent = T[L][e.dataset.t]);
+  $("lang").textContent = T[L].lang; $("venue").textContent = venue[L];
+  const g = $("guests"), cur = g.value || "2"; g.innerHTML = "";
+  for (let i = 1; i <= 7; i++){ const o = document.createElement("option"); o.value = i === 7 ? "7+" : String(i); o.textContent = i === 7 ? T[L].other : i; g.appendChild(o); }
+  g.value = cur;
+  $("warn").style.display = venue.wa ? "none" : "block";
+}
+$("lang").onclick = () => { L = L === "en" ? "ar" : "en"; render(); };
+
+function normPhone(s){
+  s = s.replace(/[٠-٩]/g, d => "٠١٢٣٤٥٦٧٨٩".indexOf(d)).replace(/\D/g, "");
+  if (s.startsWith("0020")) s = s.slice(4); else if (s.startsWith("20") && s.length === 12) s = s.slice(2);
+  if (s.startsWith("0")) s = s.slice(1);
+  return /^1[0125]\d{8}$/.test(s) ? "+20" + s : null;
+}
+
+$("f").onsubmit = e => {
+  e.preventDefault();
+  const name = $("name").value.trim(), phone = normPhone($("wa").value), guests = $("guests").value;
+  $("eName").style.display = name ? "none" : "block";
+  $("eWa").style.display = phone ? "none" : "block";
+  if (!name || !phone) return;
+  if (!venue.wa){ $("warn").style.display = "block"; return; }
+  const t = T[L];
+  const msg = `${t.msgHead}\n${t.msgName}: ${name}\n${t.msgGuests}: ${guests}\n${t.msgWa}: ${phone}`;
+  window.open(`https://wa.me/${venue.wa}?text=${encodeURIComponent(msg)}`, "_blank");
+  $("formView").style.display = "none"; $("doneView").style.display = "block";
+};
+render();
+</script>
+</body>
+</html>
